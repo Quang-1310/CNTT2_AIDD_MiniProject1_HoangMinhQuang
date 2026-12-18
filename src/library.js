@@ -115,6 +115,28 @@ function listOverdue() {
   return { code: 0, lines };
 }
 
+function searchBooks(keywordParts) {
+  const rawQuery = (keywordParts || []).join(' ').trim();
+  const query = normalizeSearch(rawQuery);
+  if (!rawQuery || !query) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js search <từ khóa>'] };
+  }
+  const books = readData('books');
+  const loans = readData('loans');
+  const matches = books.filter(
+    book => normalizeSearch(book.name).includes(query) || normalizeSearch(book.author).includes(query)
+  );
+  if (!matches.length) {
+    return { code: 0, lines: [`Không tìm thấy sách phù hợp với "${rawQuery}"`] };
+  }
+  const lines = matches.map(book => {
+    const remaining = availableCopies(book, loans);
+    const status = remaining > 0 ? 'còn' : 'hết';
+    return `${book.code} | ${book.name} | ${book.author} | còn ${remaining}/${book.copies} (${status})`;
+  });
+  return { code: 0, lines };
+}
+
 module.exports = {
   normalizeCode,
   normalizeSearch,
@@ -125,4 +147,5 @@ module.exports = {
   borrowBook,
   returnLoan,
   listOverdue,
+  searchBooks,
 };

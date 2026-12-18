@@ -4,6 +4,7 @@
 - `npm test`: chạy bộ test hợp đồng trong `test/contract.test.js` trên bản sao dữ liệu.
 - `node scripts/try.js books`: chạy thử lệnh trên bản sao dữ liệu với ngày mặc định `2026-12-18` (dữ liệu thật không đổi).
 - `node scripts/try.js overdue`: kiểm tra các phiếu mượn quá hạn trên bản sao dữ liệu.
+- `node scripts/try.js search mang`: tìm sách không dấu theo từ khóa trên bản sao dữ liệu.
 - Chạy nhiều lệnh nối tiếp trên cùng bản sao bằng dấu `+`, ví dụ `node scripts/try.js borrow S03 BD05 + books`.
 
 ## Cấu trúc thư mục
