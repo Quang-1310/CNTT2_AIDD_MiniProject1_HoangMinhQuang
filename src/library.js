@@ -82,6 +82,26 @@ function borrowBook(bookArg, readerArg) {
   return { code: 0, lines: [`Đã tạo phiếu ${code}: ${book.code} cho ${reader.code}, hạn trả ${formatDate(dueDate)}`] };
 }
 
+function returnLoan(loanArg) {
+  const rawLoan = String(loanArg || '').trim();
+  if (!rawLoan) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js return <mã phiếu>'] };
+  }
+  const loans = readData('loans');
+  const loan = loans.find(l => l.code === normalizeCode(rawLoan));
+  if (!loan) return { code: 1, errors: [`Không có phiếu ${rawLoan}`] };
+  if (loan.return_date !== null) {
+    return { code: 1, errors: [`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`] };
+  }
+
+  const currentDay = today();
+  loan.return_date = currentDay;
+  writeData('loans', loans);
+  const lateDays = daysBetween(loan.due_date, currentDay);
+  const suffix = lateDays > 0 ? ` (trễ ${lateDays} ngày)` : '';
+  return { code: 0, lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${suffix}`] };
+}
+
 module.exports = {
   normalizeCode,
   normalizeSearch,
@@ -90,4 +110,5 @@ module.exports = {
   nextLoanCode,
   listBooks,
   borrowBook,
+  returnLoan,
 };
